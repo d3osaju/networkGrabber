@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Grabber</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- Header -->
+  <header id="header">
+    <div class="header-left">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="url(#grad)" stroke-width="2"/>
+          <path d="M8 12h8M12 8v8" stroke="url(#grad)" stroke-width="2" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="grad" x1="0" y1="0" x2="24" y2="24">
+              <stop stop-color="#a78bfa"/>
+              <stop offset="1" stop-color="#60a5fa"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1>Network Grabber</h1>
+    </div>
+    <div class="header-right">
+      <button id="btn-clear" class="icon-btn" title="Clear all">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+        </svg>
+      </button>
+      <button id="btn-export" class="icon-btn" title="Export JSON">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+      </button>
+      <label class="toggle" title="Toggle capture">
+        <input type="checkbox" id="toggle-capture" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+  </header>
+
+  <!-- Stats Bar -->
+  <div id="stats-bar">
+    <span id="stats-total">0 requests</span>
+    <span id="stats-size">0 B</span>
+  </div>
+
+  <!-- Category Chips -->
+  <div id="category-chips">
+    <button class="chip active" data-category="all">
+      <span class="chip-icon">📊</span>
+      <span class="chip-label">All</span>
+      <span class="chip-count" id="count-all">0</span>
+    </button>
+    <button class="chip" data-category="image">
+      <span class="chip-icon">🖼️</span>
+      <span class="chip-label">Images</span>
+      <span class="chip-count" id="count-image">0</span>
+    </button>
+    <button class="chip" data-category="script">
+      <span class="chip-icon">📜</span>
+      <span class="chip-label">Scripts</span>
+      <span class="chip-count" id="count-script">0</span>
+    </button>
+    <button class="chip" data-category="style">
+      <span class="chip-icon">🎨</span>
+      <span class="chip-label">CSS</span>
+      <span class="chip-count" id="count-style">0</span>
+    </button>
+    <button class="chip" data-category="font">
+      <span class="chip-icon">🔤</span>
+      <span class="chip-label">Fonts</span>
+      <span class="chip-count" id="count-font">0</span>
+    </button>
+    <button class="chip" data-category="media">
+      <span class="chip-icon">🎬</span>
+      <span class="chip-label">Media</span>
+      <span class="chip-count" id="count-media">0</span>
+    </button>
+    <button class="chip" data-category="xhr">
+      <span class="chip-icon">📡</span>
+      <span class="chip-label">XHR</span>
+      <span class="chip-count" id="count-xhr">0</span>
+    </button>
+    <button class="chip" data-category="doc">
+      <span class="chip-icon">📄</span>
+      <span class="chip-label">Docs</span>
+      <span class="chip-count" id="count-doc">0</span>
+    </button>
+    <button class="chip" data-category="other">
+      <span class="chip-icon">📦</span>
+      <span class="chip-label">Other</span>
+      <span class="chip-count" id="count-other">0</span>
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div id="search-bar">
+    <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input type="text" id="search-input" placeholder="Filter by URL, type, or filename…">
+  </div>
+
+  <!-- Bulk Actions -->
+  <div id="bulk-actions">
+    <button id="btn-download-zip" class="action-btn action-btn-primary">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Download as ZIP
+    </button>
+    <button id="btn-copy-urls" class="action-btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+      </svg>
+      Copy URLs
+    </button>
+  </div>
+
+  <!-- Request List -->
+  <div id="request-list">
+    <div id="empty-state">
+      <div class="empty-icon">📡</div>
+      <p>No requests captured yet.</p>
+      <p class="empty-sub">Browse a page and requests will appear here.</p>
+    </div>
+  </div>
+
+  <script src="lib/jszip.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
